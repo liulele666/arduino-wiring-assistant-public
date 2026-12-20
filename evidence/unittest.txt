@@ -1,0 +1,16 @@
+test_conflict_and_correction (test_app.WorkbenchTest) ... ok
+test_invalid_table (test_app.WorkbenchTest) ... ok
+test_invented_pin (test_app.WorkbenchTest) ... ok
+test_missing_key_and_offline_check (test_app.WorkbenchTest) ... ok
+test_model_draft (test_app.WorkbenchTest) ... ok
+test_review_missing_and_range (test_app.WorkbenchTest) ... ok
+test_shared (test_app.WorkbenchTest) ... ok
+test_source_required (test_app.WorkbenchTest) ... ok
+test_supported_endpoints (test_app.WorkbenchTest) ... ok
+test_timeout_and_api_errors (test_app.WorkbenchTest) ... ok
+test_truncated_or_empty (test_app.WorkbenchTest) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.093s
+
+OK
