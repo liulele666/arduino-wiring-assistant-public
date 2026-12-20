@@ -1,0 +1,87 @@
+{
+  "input": "蜂鸣器接 D7，LED 接 D7，两者共用 GND。",
+  "time": "2026-12-20T22:51:39+08:00",
+  "http": 200,
+  "model": "deepseek-flash",
+  "usage": {
+    "prompt_tokens": 164,
+    "completion_tokens": 474,
+    "total_tokens": 638,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 373
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 164
+  },
+  "raw": "{\"rows\":[{\"module\":\"蜂鸣器\",\"signal\":\"信号线\",\"pin\":\"D7\",\"source\":\"蜂鸣器接 D7\"},{\"module\":\"LED\",\"signal\":\"信号线\",\"pin\":\"D7\",\"source\":\"LED 接 D7\"},{\"module\":\"蜂鸣器\",\"signal\":\"GND\",\"pin\":\"GND\",\"source\":\"两者共用 GND\"},{\"module\":\"LED\",\"signal\":\"GND\",\"pin\":\"GND\",\"source\":\"两者共用 GND\"}]}",
+  "elapsed_seconds": 1.75,
+  "draft": {
+    "rows": [
+      {
+        "module": "蜂鸣器",
+        "pin": "D7",
+        "review": false,
+        "signal": "信号线",
+        "source": "蜂鸣器接 D7"
+      },
+      {
+        "module": "LED",
+        "pin": "D7",
+        "review": false,
+        "signal": "信号线",
+        "source": "LED 接 D7"
+      },
+      {
+        "module": "",
+        "pin": "",
+        "review": true,
+        "signal": "GND",
+        "source": "两者共用 GND"
+      },
+      {
+        "module": "",
+        "pin": "",
+        "review": true,
+        "signal": "GND",
+        "source": "两者共用 GND"
+      }
+    ]
+  },
+  "checked": {
+    "conflicts": {
+      "D7": [
+        "LED",
+        "蜂鸣器"
+      ]
+    },
+    "rows": [
+      {
+        "index": 1,
+        "issue": "",
+        "module": "蜂鸣器",
+        "pin": "D7"
+      },
+      {
+        "index": 2,
+        "issue": "",
+        "module": "LED",
+        "pin": "D7"
+      },
+      {
+        "index": 3,
+        "issue": "请补全模块和引脚",
+        "module": "",
+        "pin": ""
+      },
+      {
+        "index": 4,
+        "issue": "请补全模块和引脚",
+        "module": "",
+        "pin": ""
+      }
+    ]
+  }
+}

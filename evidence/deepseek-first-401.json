@@ -1,0 +1,9 @@
+{
+  "input": "蜂鸣器接 D7，LED 接 D7，两者共用 GND。",
+  "time": "2026-12-20T22:45:01+08:00",
+  "http": 401,
+  "elapsed_seconds": 0.19,
+  "draft": {
+    "error": "DeepSeek 请求未完成（HTTP 401），可继续手填。"
+  }
+}
