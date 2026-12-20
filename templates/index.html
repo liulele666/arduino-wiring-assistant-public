@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arduino 接线检查助手</title><link rel="stylesheet" href="/static/style.css"><script src="/static/project.js" defer></script></head>
+<body><header><div><strong>Arduino 接线检查助手</strong><span class="board">UNO R3</span></div><span class="state">{{ '已配置 DeepSeek' if configured else '手动模式 · 未配置密钥' }}</span></header>
+<main><section class="intro"><small>ARDUINO UNO</small><h1>接线工作台</h1><p>核对模块的数字信号线，检查 D2–D13 的重复占用。</p></section>
+<div class="grid"><div><section class="card"><h2>从文字提取</h2><label for="source">接线描述</label><textarea id="source" maxlength="1600" placeholder="例如：蜂鸣器接 D7，LED 接 D8。"></textarea><button id="extract">用 DeepSeek 提取</button><span id="notice" role="status"></span><div id="draft"></div></section>
+<section class="card"><div class="title"><h2>接线表</h2><button id="sample" class="link">载入示例</button></div><div class="labels"><span>模块</span><span>引脚</span></div><div id="rows"></div><div class="actions"><button id="add" class="light">添加一行</button><button id="check">检查接线</button></div></section></div>
+<aside><section class="card"><h2>检查结果</h2><div id="result" role="status">填写接线表后点击检查。</div></section><section class="card"><h2>引脚占用</h2><div id="pins"></div><p class="hint">共用 GND 和 5V 不计入信号引脚冲突。</p></section></aside></div></main></body></html>
