@@ -4,7 +4,7 @@ import os
 import re
 
 import requests
-from wiring import LIMIT
+from pincheck.wiring import LIMIT
 
 PROMPT = """从用户提供的接线说明提取连接，返回 JSON，例如
 {"rows":[{"module":"蜂鸣器","signal":"信号线","pin":"D7","source":"蜂鸣器接 D7"}]}。

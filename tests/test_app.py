@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 import requests
 from app import app
-from extractor import draft_rows, ExtractionError
+from pincheck.extractor import draft_rows, ExtractionError
 
 
 class WorkbenchTest(unittest.TestCase):
@@ -59,7 +59,7 @@ class WorkbenchTest(unittest.TestCase):
                 draft_rows("LED 接 D7",value)
 
     @patch.dict(os.environ,{"DEEPSEEK_API_KEY":"test-only"})
-    @patch("extractor.requests.post")
+    @patch("pincheck.extractor.requests.post")
     def test_model_draft(self, post):
         source = "LED 接 D8"
         content = json.dumps({"rows":[dict(module="LED",pin="D8",source=source)]})
@@ -72,7 +72,7 @@ class WorkbenchTest(unittest.TestCase):
         self.assertEqual(post.call_args.kwargs["json"]["response_format"],{"type":"json_object"})
 
     @patch.dict(os.environ,{"DEEPSEEK_API_KEY":"test-only"})
-    @patch("extractor.requests.post")
+    @patch("pincheck.extractor.requests.post")
     def test_timeout_and_api_errors(self, post):
         post.side_effect = requests.Timeout()
         self.assertEqual(self.client.post("/api/extract",json={"text":"LED"}).status_code,503)
@@ -81,3 +81,30 @@ class WorkbenchTest(unittest.TestCase):
             post.return_value = Mock(status_code=status)
             self.assertIn(str(status),self.client.post("/api/extract",json={"text":"LED"}).get_json()["error"])
 
+
+    def test_web_entry(self):
+        with patch.dict(os.environ, {"DEEPSEEK_API_KEY": ""}):
+            page = self.client.get("/")
+            self.assertEqual(page.status_code, 200)
+            self.assertIn("手动模式", page.get_data(as_text=True))
+            for path in ("/static/project.js", "/static/style.css"):
+                with self.client.get(path) as response:
+                    self.assertEqual(response.status_code, 200)
+
+    def test_real_response_replay(self):
+        from pathlib import Path
+        log = Path(__file__).resolve().parents[1] / "evidence" / "deepseek-live.json"
+        sample = json.loads(log.read_text(encoding="utf-8"))
+        rows = draft_rows(sample["input"], sample["raw"])
+        self.assertEqual(rows, sample["draft"]["rows"])
+        self.assertEqual(self.client.post("/api/check", json={"rows": rows}).get_json(),
+                         sample["checked"])
+        self.assertEqual(sum(r["review"] for r in rows), 2)
+
+    @patch.dict(os.environ, {"DEEPSEEK_API_KEY": "test-only"})
+    @patch("pincheck.extractor.requests.post", side_effect=requests.ConnectionError())
+    def test_disconnect(self, post):
+        response = self.client.post("/api/extract", json={"text": "LED 接 D8"})
+        self.assertEqual(response.status_code, 503)
+        self.assertNotIn("test-only", response.get_data(as_text=True))
+        self.assertEqual(self.check([("LED","D8")])["rows"][0]["pin"], "D8")

@@ -1,7 +1,7 @@
 import os
 from flask import Flask, jsonify, render_template, request
-from extractor import ExtractionError, extract
-from wiring import check_rows
+from pincheck.extractor import ExtractionError, extract
+from pincheck.wiring import check_rows
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
