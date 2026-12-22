@@ -1,0 +1,242 @@
+{
+  "deepseek-flash": {
+    "correct": 6,
+    "total": 6,
+    "failures": 0,
+    "review": 6,
+    "median_seconds": 1.6804999999999999,
+    "cases": [
+      {
+        "case": "普通接线",
+        "ok": true,
+        "pairs": [
+          [
+            "按钮",
+            "D2"
+          ],
+          [
+            "LED",
+            "D13"
+          ]
+        ],
+        "failure": false,
+        "review": 0,
+        "seconds": 0.893
+      },
+      {
+        "case": "重复占用",
+        "ok": true,
+        "pairs": [
+          [
+            "蜂鸣器",
+            "D7"
+          ],
+          [
+            "指示灯",
+            "D7"
+          ]
+        ],
+        "failure": false,
+        "review": 0,
+        "seconds": 0.829
+      },
+      {
+        "case": "明确共地",
+        "ok": true,
+        "pairs": [
+          [
+            "红灯",
+            "D5"
+          ],
+          [
+            "绿灯",
+            "D6"
+          ],
+          [
+            "红灯",
+            "GND"
+          ],
+          [
+            "绿灯",
+            "GND"
+          ]
+        ],
+        "failure": false,
+        "review": 0,
+        "seconds": 1.132
+      },
+      {
+        "case": "省略共地",
+        "ok": true,
+        "pairs": [
+          [
+            "红灯",
+            "D5"
+          ],
+          [
+            "绿灯",
+            "D6"
+          ],
+          [
+            "红灯",
+            "GND"
+          ],
+          [
+            "绿灯",
+            "GND"
+          ]
+        ],
+        "failure": false,
+        "review": 2,
+        "seconds": 3.06
+      },
+      {
+        "case": "缺失引脚",
+        "ok": true,
+        "pairs": [
+          [
+            "按钮",
+            "D4"
+          ],
+          [
+            "蜂鸣器",
+            ""
+          ]
+        ],
+        "failure": false,
+        "review": 1,
+        "seconds": 3.855
+      },
+      {
+        "case": "多模块混合",
+        "ok": true,
+        "pairs": [
+          [
+            "蜂鸣器",
+            "D8"
+          ],
+          [
+            "按键",
+            "D3"
+          ],
+          [
+            "蓝灯",
+            "D8"
+          ],
+          [
+            "按键",
+            "GND"
+          ]
+        ],
+        "failure": false,
+        "review": 3,
+        "seconds": 2.229
+      }
+    ]
+  },
+  "deepseek-v4-pro": {
+    "correct": 3,
+    "total": 6,
+    "failures": 1,
+    "review": 0,
+    "median_seconds": 10.433,
+    "cases": [
+      {
+        "case": "普通接线",
+        "ok": true,
+        "pairs": [
+          [
+            "按钮",
+            "D2"
+          ],
+          [
+            "LED",
+            "D13"
+          ]
+        ],
+        "failure": false,
+        "review": 0,
+        "seconds": 19.293
+      },
+      {
+        "case": "重复占用",
+        "ok": true,
+        "pairs": [
+          [
+            "蜂鸣器",
+            "D7"
+          ],
+          [
+            "指示灯",
+            "D7"
+          ]
+        ],
+        "failure": false,
+        "review": 0,
+        "seconds": 5.871
+      },
+      {
+        "case": "明确共地",
+        "ok": true,
+        "pairs": [
+          [
+            "红灯",
+            "D5"
+          ],
+          [
+            "绿灯",
+            "D6"
+          ],
+          [
+            "红灯",
+            "GND"
+          ],
+          [
+            "绿灯",
+            "GND"
+          ]
+        ],
+        "failure": false,
+        "review": 0,
+        "seconds": 10.433
+      },
+      {
+        "case": "省略共地",
+        "ok": false,
+        "pairs": [
+          [
+            "红灯",
+            "D5"
+          ],
+          [
+            "绿灯",
+            "D6"
+          ]
+        ],
+        "failure": false,
+        "review": 0,
+        "seconds": 16.0
+      },
+      {
+        "case": "缺失引脚",
+        "ok": false,
+        "pairs": [
+          [
+            "按钮",
+            "D4"
+          ]
+        ],
+        "failure": false,
+        "review": 0,
+        "seconds": 6.488
+      },
+      {
+        "case": "多模块混合",
+        "ok": false,
+        "review": null,
+        "seconds": 21.889,
+        "failure": true
+      }
+    ]
+  }
+}

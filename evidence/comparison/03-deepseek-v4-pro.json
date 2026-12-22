@@ -1,0 +1,38 @@
+{
+  "time": "2026-12-22T12:36:38+08:00",
+  "request": {
+    "model": "deepseek-v4-pro",
+    "response_format": {
+      "type": "json_object"
+    },
+    "max_tokens": 2200,
+    "messages": [
+      {
+        "role": "system",
+        "content": "从用户提供的接线说明提取连接，返回 JSON，例如\n{\"rows\":[{\"module\":\"蜂鸣器\",\"signal\":\"信号线\",\"pin\":\"D7\",\"source\":\"蜂鸣器接 D7\"}]}。\n每项 source 是仅说明该模块与引脚对应关系的原文短句，module 使用原文名称。\n同一模块有多根线时可返回多行。没有引脚依据就返回空字符串。不要推测或给出电路设计建议。"
+      },
+      {
+        "role": "user",
+        "content": "红灯接 D5，绿灯接 D6，红灯接 GND，绿灯接 GND。"
+      }
+    ]
+  },
+  "seconds": 10.433,
+  "http": 200,
+  "model": "deepseek-v4-pro",
+  "usage": {
+    "prompt_tokens": 217,
+    "completion_tokens": 999,
+    "total_tokens": 1216,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 913
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 89
+  },
+  "finish": "stop",
+  "raw": "{\"rows\":[{\"module\":\"红灯\",\"signal\":\"\",\"pin\":\"D5\",\"source\":\"红灯接 D5\"},{\"module\":\"绿灯\",\"signal\":\"\",\"pin\":\"D6\",\"source\":\"绿灯接 D6\"},{\"module\":\"红灯\",\"signal\":\"\",\"pin\":\"GND\",\"source\":\"红灯接 GND\"},{\"module\":\"绿灯\",\"signal\":\"\",\"pin\":\"GND\",\"source\":\"绿灯接 GND\"}]}"
+}

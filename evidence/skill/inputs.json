@@ -1,0 +1,14 @@
+[
+  {
+    "id": "a",
+    "skill": "$pincheck-clarify",
+    "input": "黄灯接 D9，声光模块接 D12，它们的地线都接 GND。接线表的两条地线都显示待确认，请帮我澄清。",
+    "output": "case-a.txt"
+  },
+  {
+    "id": "b",
+    "skill": "$pincheck-clarify",
+    "input": "旋钮开关接 D10，白灯的信号线也要接。草稿上写白灯 D11。请核对这两项。",
+    "output": "case-b.txt"
+  }
+]

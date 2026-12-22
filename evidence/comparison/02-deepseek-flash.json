@@ -1,0 +1,38 @@
+{
+  "time": "2026-12-22T12:36:36+08:00",
+  "request": {
+    "model": "deepseek-flash",
+    "response_format": {
+      "type": "json_object"
+    },
+    "max_tokens": 2200,
+    "messages": [
+      {
+        "role": "system",
+        "content": "从用户提供的接线说明提取连接，返回 JSON，例如\n{\"rows\":[{\"module\":\"蜂鸣器\",\"signal\":\"信号线\",\"pin\":\"D7\",\"source\":\"蜂鸣器接 D7\"}]}。\n每项 source 是仅说明该模块与引脚对应关系的原文短句，module 使用原文名称。\n同一模块有多根线时可返回多行。没有引脚依据就返回空字符串。不要推测或给出电路设计建议。"
+      },
+      {
+        "role": "user",
+        "content": "蜂鸣器接 D7，指示灯也接 D7。"
+      }
+    ]
+  },
+  "seconds": 0.829,
+  "http": 200,
+  "model": "deepseek-flash",
+  "usage": {
+    "prompt_tokens": 159,
+    "completion_tokens": 130,
+    "total_tokens": 289,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 75
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 159
+  },
+  "finish": "stop",
+  "raw": "{\"rows\":[{\"module\":\"蜂鸣器\",\"signal\":\"信号线\",\"pin\":\"D7\",\"source\":\"蜂鸣器接 D7\"},{\"module\":\"指示灯\",\"signal\":\"信号线\",\"pin\":\"D7\",\"source\":\"指示灯也接 D7\"}]}"
+}
