@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#143e36">
+<meta name="description" content="载入示例或输入模块与引脚，在浏览器内检查 Arduino Uno 信号引脚是否重复使用。">
+<title>Arduino 智能接线检查助手</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f3;color:#182e2b;font:1rem/1.6 system-ui,"Microsoft YaHei",sans-serif}
+.wrap{width:min(1060px,92%);margin:auto}
+header{background:#143e36;color:white}
+header .wrap,.title,.actions,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header .wrap{min-height:68px}
+strong{font-size:1.08rem}
+main{padding:36px 0 28px}
+h1,h2,p{margin:0}
+h1{font-size:2rem;line-height:1.35;margin:5px 0}
+h2{font-size:1.22rem}
+p{color:#4e635d}
+small{font-size:.875rem;color:#306754;letter-spacing:.08em;font-weight:700}
+.grid{display:grid;grid-template-columns:1.48fr 1fr;gap:20px;align-items:start;margin-top:26px}
+.card{background:#fff;border:1px solid #d6e0da;border-radius:14px;padding:24px;box-shadow:0 3px 12px #133c3005}
+aside{display:grid;gap:16px;min-width:0}
+input,button{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;background:#15634f;color:white;padding:10px 18px;font-weight:600;min-height:44px}
+button:hover{filter:brightness(.94)}
+button:focus-visible,input:focus-visible{outline:3px solid #599d8b;outline-offset:2px}
+#share{background:transparent;border:1px solid #85b2a5;padding:6px 12px;font-size:.875rem;min-height:36px}
+.light{background:#e6f2eb;color:#185843}
+.title{margin-bottom:20px}
+.scope{font-size:.92rem;line-height:1.55;margin:-6px 0 15px;padding:9px 12px;border-left:3px solid #70aa89;background:#eff7f2;color:#264f45}
+.suggest{display:block;max-width:100%;padding:8px 13px;margin-top:10px;overflow-wrap:anywhere;white-space:normal}
+.warn b{display:block;margin-bottom:3px}
+.reason{font-size:.935rem;line-height:1.55}
+.review{margin:9px 0 0;font-size:.88rem}
+.labels,.line{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 52px;gap:10px}
+.labels,.hint,.legend{font-size:.875rem;color:#526761}
+.line{margin-top:10px}
+input{min-width:0;width:100%;height:46px;padding:8px 11px;border:1px solid #bbcfc7;border-radius:7px;background:white}
+input::placeholder{color:#677c75}
+.del{background:transparent;color:#546b61;padding:0;font-size:.9rem}
+.del:hover{background:#fff0ea;color:#883a23}
+.actions{margin-top:22px}
+#result{overflow-wrap:anywhere;margin-top:14px}
+.warn,.ok,.neutral{padding:11px 13px;border-radius:8px;margin-top:7px}
+.warn{background:#fff0d8;color:#743c08}
+.ok{background:#e3f5e8;color:#175a37}
+.neutral{background:#f0f4f2}
+.line.bad input:last-of-type{border-color:#d48025;background:#fffbf2}
+#pins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+#pins span{font:600 1rem/1.5 Consolas,monospace;text-align:center;border-radius:6px;padding:8px;border:1px solid #e2e9e5;background:#f2f5f3;color:#576b64}
+#pins .used,.swatch.used{background:#d2ecdf;color:#16533c;border-color:#70aa89}
+#pins .conflict,.swatch.conflict{background:#ffe0ab;border-color:#cd791c;color:#633b0e}
+.legend{justify-content:flex-start;gap:22px}
+.swatch{display:inline-block;width:13px;height:13px;vertical-align:-1px;border:1px solid;border-radius:3px;margin-right:6px}
+.hint{margin-top:12px}
+#sharebox{margin-top:14px}
+@media(max-width:740px){
+.grid{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:17px}
+main{padding:20px 0}.card{padding:16px}.title{margin-bottom:13px}
+h1{font-size:1.62rem}h2{font-size:1.15rem}strong{font-size:.98rem}
+.labels,.line{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) 40px;gap:6px}
+input{padding:7px}.line{margin-top:7px}button{padding:8px 13px}
+.actions{margin-top:14px}#share{padding:5px 8px;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><strong>Arduino 智能接线检查助手</strong><button id="share" hidden>复制链接</button></div></header>
+<main class="wrap">
+<input id="sharebox" readonly hidden aria-label="长按复制试用网址">
+<small>ARDUINO UNO R3</small>
+<h1>接线工作台</h1>
+<p>载入示例或手动填写接线，检查 D2–D13 的重复占用。</p>
+<div class="grid">
+<section class="card">
+<div class="title"><h2>接线表</h2><button id="sample" class="light">载入示例</button></div>
+<p class="scope">只检查 D2–D13 的重复占用。GND 和 5V 可共用，不参与查重。</p>
+<div class="labels"><span>模块</span><span>引脚</span></div>
+<div id="rows"></div>
+<div class="actions"><button id="add" class="light">添加一行</button><button id="check">检查接线</button></div>
+<p class="hint">接线数据仅在当前浏览器中处理，刷新后清空。</p>
+</section>
+<aside>
+<section class="card" id="output"><h2>检查结果</h2><div id="result" role="status" aria-live="polite">填写接线表后点击检查。</div></section>
+<section class="card"><h2>引脚占用</h2><div id="pins"></div>
+<div class="legend"><span><i class="swatch used"></i>已使用</span><span><i class="swatch conflict"></i>重复占用</span></div>
+<p class="hint">空闲状态仅依据当前接线表，请另行核对实物接线和程序中的引脚编号。</p></section>
+</aside>
+</div></main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const rows = byId('rows');
+const result = byId('result');
+const signals = Array.from({length:12}, (_, i) => 'D' + (i + 2));
+function element(tag, label, cls = '') {
+  const node = document.createElement(tag);
+  node.textContent = label;
+  node.className = cls;
+  return node;
+}
+function showPins(owners = new Map()) {
+  const pins = byId('pins');
+  pins.replaceChildren();
+  for (const pin of signals) {
+    const count = owners.get(pin)?.size || 0;
+    const cell = element('span', pin, count > 1 ? 'conflict' : count ? 'used' : '');
+    cell.setAttribute('aria-label', pin + (count > 1 ? ' 重复' : count ? ' 已使用' : ' 空闲'));
+    pins.append(cell);
+  }
+}
+function changed() {
+  result.textContent = '接线表已更新，点击检查查看结果。';
+  for (const row of rows.children) row.classList.remove('bad');
+  showPins();
+}
+function addRow(module = '', pin = '') {
+  if (rows.children.length >= 64) {
+    result.textContent = '最多支持 64 行。';
+    byId('output').scrollIntoView({block:'nearest'});
+    return;
+  }
+  const row = element('div','','line');
+  for (const [label,value,example] of [['模块',module,'蜂鸣器'],['引脚',pin,'D7']]) {
+    const field = document.createElement('input');
+    field.setAttribute('aria-label',label);
+    field.placeholder = '例如 ' + example;
+    field.maxLength = 100;
+    field.autocomplete = 'off';
+    field.value = value;
+    row.append(field);
+  }
+  const remove = element('button','删除','del');
+  remove.onclick = () => { row.remove(); changed(); };
+  row.append(remove);
+  rows.append(row);
+  return row;
+}
+function values(row) {
+  return {name:row.children[0].value.trim(), pin:row.children[1].value.trim().toUpperCase()};
+}
+function suggestChange(entries, pin, names, candidate, valid) {
+  const [keep, move] = names;
+  const box = element('div','','warn');
+  box.append(element('b',pin+' 重复占用'));
+  box.append(element('div',Array.from(names).join('、')+' 同用一个信号引脚，需要分开分配。','reason'));
+  if (!valid) {
+    box.append(element('div','请先修正表中缺失或无效的内容，再检查可用引脚。','reason'));
+  } else if (!candidate) {
+    box.append(element('div','没有其他可推荐的空闲引脚，请核对接线表。','reason'));
+  } else {
+    const targets = entries.filter(e => e.pin === pin && e.name === move);
+    const detail = targets.length > 1 ? '将同步修改第 '+targets.map(t => t.number).join('、')+' 行。' : '';
+    box.append(element('div','保留'+keep+'的 '+pin+'，表中 '+candidate+' 尚未使用。'+detail,'reason'));
+    const action = element('button','将 '+move+' 改为 '+candidate,'suggest');
+    action.onclick = () => {
+      if (!action.isConnected) return;
+      // Reject a stale suggestion even if the browser filled a field without an input event.
+      if (entries.length !== rows.children.length || entries.some(({row,name,pin},i) =>
+        rows.children[i] !== row || values(row).name !== name || values(row).pin !== pin)) {
+        changed();
+        return;
+      }
+      for (const item of targets) item.row.children[1].value = candidate;
+      changed();
+      result.textContent = '已将表中 '+move+' 的 '+pin+' 改为 '+candidate+'。请再次点击“检查接线”复查。';
+      byId('check').focus({preventScroll:true});
+      byId('check').scrollIntoView({block:'nearest'});
+    };
+    box.append(action);
+  }
+  result.append(box);
+}
+function check() {
+  changed();
+  if (!rows.children.length) {
+    result.textContent = '请先添加接线。';
+    return;
+  }
+  const owners = new Map();
+  const entries = Array.from(rows.children, (row, index) => {
+    const {name,pin} = values(row);
+    let issue = '';
+    if (!name || !pin) issue = '请补全模块和引脚';
+    else if (signals.includes(pin)) {
+      if (!owners.has(pin)) owners.set(pin,new Set());
+      owners.get(pin).add(name);
+    } else if (!['GND','5V'].includes(pin)) issue = '请核对引脚范围';
+    return {row,name,pin,issue,number:index+1};
+  });
+  result.replaceChildren();
+  const available = signals.filter(pin => !owners.has(pin));
+  const valid = !entries.some(e => e.issue);
+  for (const [pin,names] of owners) {
+    if (names.size > 1) suggestChange(entries,pin,names,available.shift(),valid);
+  }
+  if (result.querySelector('.suggest')) {
+    result.append(element('p','按钮只修改接线表。请核对实物和程序，再重新检查。','review'));
+  }
+  for (const {row,pin,issue,number} of entries) {
+    if (issue) result.append(element('div','第 '+number+' 行 · '+issue,'neutral'));
+    if (issue || owners.get(pin)?.size>1) row.classList.add('bad');
+  }
+  if (!result.children.length) result.append(element('div','未发现重复的信号引脚','ok'));
+  showPins(owners);
+  byId('output').scrollIntoView({block:'nearest'});
+}
+rows.addEventListener('input',changed);
+byId('sample').onclick = () => {
+  rows.replaceChildren();
+  addRow('蜂鸣器','D7');
+  addRow('LED','D7');
+  addRow('蜂鸣器','GND');
+  addRow('LED','GND');
+  changed();
+};
+byId('add').onclick = () => {
+  const row = addRow();
+  if (row) {changed();row.firstElementChild.focus();}
+};
+byId('check').onclick = check;
+const share = byId('share');
+if (location.protocol === 'https:') share.hidden = false;
+share.onclick = async () => {
+  const address = location.origin + location.pathname;
+  try {
+    await navigator.clipboard.writeText(address);
+    share.textContent = '已复制';
+    setTimeout(() => {share.textContent = '复制链接';},1800);
+  } catch {
+    const box = byId('sharebox');
+    box.value = address;
+    box.hidden = false;
+    box.select();
+  }
+};
+addRow();
+showPins();
+</script></body></html>
