@@ -1,0 +1,299 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Arduino 智能接线检查助手实验报告（公开版）</title><style>@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font:11pt/1.7 "Microsoft YaHei",sans-serif;color:#182b2a}.page{width:210mm;height:296mm;padding:17mm 18mm 16mm;position:relative;break-after:page}.page:last-child{break-after:auto}small,.foot{color:#426f65}h1{font-size:25pt;line-height:1.4;margin:8mm 0 3mm}h2{font-size:18pt;margin:3mm 0;color:#15473c}h3{font-size:12pt;margin:5mm 0 1mm}p{margin:2mm 0}.meta,.call{padding:3mm 4mm;background:#edf4ee;border-left:3px solid #467a65}.foot{position:absolute;bottom:10mm;left:18mm;right:18mm;border-top:1px solid #bdcfc5;padding-top:2mm;font-size:9pt;display:flex;justify-content:space-between}img{display:block;width:100%;border:1px solid #cedad1}figure{margin:4mm 0}figcaption{font-size:10pt;color:#3e564d;margin-top:2mm}table{width:100%;border-collapse:collapse;font-size:10pt}td,th{padding:2mm;border-bottom:1px solid #d5dfda;text-align:left;vertical-align:top}th{background:#e8f1eb}code{font:10pt Consolas,monospace}.extra{font-size:10.6pt;line-height:1.62}.extra h3{margin-top:3.3mm}.extra h2{margin:2mm 0 3mm}.extra figure{margin:3mm 0}.extra .plot{width:100%;border:none}.extra .case{border:none;max-height:68mm;width:auto;max-width:100%}.extra table{font-size:10pt}.extra th,.extra td{padding:1.5mm 2mm}.extra td:first-child{width:15%}.extra .digits{width:19%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.extra .sub{font-size:9pt;color:#3b5b55}.extra .note{background:#edf4ee;border-left:3px solid #467a65;padding:2.4mm 3.5mm}.extra .input{margin:1mm 0}</style>
+<style>
+.trial{line-height:1.58}
+.trial figure{margin:3.4mm 0}
+.trial figure img{border:none}
+.trial figcaption{font-size:9.6pt;line-height:1.5;margin-top:1.7mm}
+.trial .pair{display:grid;align-items:center;gap:4mm;grid-template-columns:70mm 100mm}
+.trial .photos{display:grid;align-items:start;gap:4mm;grid-template-columns:85mm 85mm}
+.trial .photos img{height:37mm;object-fit:contain;background:#f6f7f6}
+.trial .reviewrow{display:grid;grid-template-columns:57mm 1fr;gap:6mm;align-items:start;margin-top:5mm}
+.trial .reviewrow figure{margin:0}.trial .reviewrow h3{margin:0 0 1mm}
+.trial .reviewrow p{margin:1.6mm 0}.trial b{color:#164c40}
+.trial a{color:#23594c;text-decoration:underline}
+</style>
+<style>
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media screen{body{background:#e2e8e6}.page{background:white;margin:1rem auto;box-shadow:0 1px 9px #27413d18}}
+.page{break-inside:avoid}.page:last-of-type{break-after:auto}
+h3{color:#173c35}a{color:#215f50}code{word-break:normal}
+.start h1{margin:5mm 0 3mm}.start h3{margin:3.6mm 0 1mm}
+.start td:first-child{width:27%;white-space:nowrap;color:#1a5046;font-weight:600}.start td{padding:2.1mm}.start p.meta:last-of-type{margin-top:5mm;font-size:10.4pt}
+.runpage{font-size:10.6pt;line-height:1.58}.runpage h3{margin:3.2mm 0 1mm}.runpage figure{margin:2mm 0}.runpage figure img{max-height:127mm;object-fit:contain;width:100%;border:none}
+.cmd,.source{font:10pt/1.45 Consolas,'Microsoft YaHei',monospace;color:#153a33;padding:2.5mm 4mm;background:#eff6f3;white-space:pre-wrap;border-left:3px solid #438370;margin:2mm 0}
+.validation{font-size:10.2pt;line-height:1.5}.validation td,.validation th{font-size:9.7pt;padding:1.35mm 1.6mm}.validation td:first-child{width:12%;white-space:nowrap}.validation td:nth-child(2){width:36%}
+.validation .unit{margin:3mm 0}.validation .unit img{width:140mm;border:none;margin:auto}.validation figure figcaption,.replay figcaption{font-size:9.2pt;line-height:1.5;margin-top:1.4mm}
+.split4,.split5{display:grid;align-items:start;gap:5mm;grid-template-columns:75mm auto}.split4 figure,.split5 figure,.split4 h3,.split5 p:first-child{margin:0}
+.split4 p,.split5 p{margin:1mm 0 2mm}.split4 figure img,.split5 figure img{border:none}
+.replay td:first-child{width:29%;white-space:nowrap}.replay td:nth-child(2){width:27%}.split5{grid-template-columns:93mm auto;gap:5mm;margin:2.4mm 0 3.2mm}.replay h3{margin:4mm 0 1.6mm}.replay .note{margin-top:4mm}
+.design h3,.audit h3,.history h3{margin:4mm 0 1.5mm}.page b,.page strong{color:#134e41}
+.chain{display:grid;grid-template-columns:1fr 6mm 1fr 6mm 1fr;align-items:stretch;margin:3mm 0 2mm}
+.chain.flow{grid-template-columns:1fr 6mm 1fr 6mm 1fr 6mm 1fr}
+.stage{background:#eff5f2;border:1px solid #d5e4da;border-radius:1.7mm;padding:3mm 2mm;text-align:center;font-size:9.5pt;color:#38564c;line-height:1.55}
+.stage b{font-size:11pt;display:block;margin-bottom:1mm}
+.stage.last{background:#dcefe9;border-color:#a1cfc2}.chain .arrow{display:flex;align-items:center;justify-content:center;font-family:'Microsoft YaHei';color:#33715f;font-size:14pt}
+.design .label{display:block;margin:0 0 1mm;font-size:9.6pt;color:#356b59}
+.design figcaption{font-size:9.4pt;margin:2mm 0}.design .source{font-size:9.6pt}
+.audit td:first-child{width:30%;color:#21483d;font-weight:600}.audit td,.audit th{padding:1.9mm 2mm;font-size:9.9pt}
+.audit .commits{display:grid;grid-template-columns:1fr 1fr;column-gap:5mm;row-gap:0;font-size:9.6pt;line-height:1.45;grid-auto-flow:column;grid-template-rows:repeat(5,auto)}
+.commits div{border-bottom:1px solid #d9e4df;padding:1.65mm 0}.commits code{font-weight:bold;color:#15624e;margin-right:1.5mm}
+.history td:first-child{width:21%;font-weight:600;color:#225346}.history td:nth-child(2){width:38%}.history td,.history th{padding:1.65mm 2mm;font-size:10pt}.history .ref{font-size:9pt;color:#3a5d55;margin-top:3mm;line-height:1.55}.history .ref a{font-size:8.8pt}
+</style><style>
+.personal{font-size:10.5pt;line-height:1.55}
+.personal .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4.5mm 6mm;align-items:start}
+.personal figure{margin:0;min-width:0}
+.personal .duo img{width:100%;border:0}
+.personal figcaption{margin-top:1.6mm;color:#254c42;font-size:9.8pt;line-height:1.5}
+.personal .pane{overflow:hidden;position:relative;background:#f4f7f3;border-radius:1.5mm;outline:0.25mm solid #d7e3dc}
+.personal .pane img{position:absolute;top:0;left:0;width:100%;height:auto}
+.personal .grid-manual{margin:3.7mm 0 0;gap:4.4mm 6mm}
+.personal .grid-manual .pane{height:90mm;display:flex;align-items:center;justify-content:center}
+.personal .grid-manual .pane img{position:static;object-fit:contain;height:100%;background:white}
+.personal .draft8{aspect-ratio:1023/1290}.draft8 img{transform:translateY(-6.26%)}
+.personal .table9{aspect-ratio:1000/1110}.table9 img{transform:translateY(-4.22%)}
+.personal .draft10{aspect-ratio:990/774}.draft10 img{transform:translateY(-12.5%)}
+.personal .draft1{aspect-ratio:1351/640}.draft1 img{transform:translateY(-12.9%)}
+.personal .explain{font-size:10.1pt;margin:3mm 0 0;color:#254c42}
+.personal h3{margin:3.5mm 0 2.2mm}.personal .note{font-size:10pt}
+.personal .aiprimer{margin-top:3mm}
+.personal .duo .remark{font-size:9.9pt;line-height:1.55;margin:3mm 0 0;border-left:2.5px solid #997137;background:#f9f4e9;padding:2mm 3mm;color:#5c4420}
+.history #reflection{padding:3mm 3.5mm;background:#eef6f2;border-left:3px solid #37735d;font-size:10.8pt;line-height:1.72}
+.history .ref{margin-top:3.5mm}.history h3{margin-top:3.2mm}
+.history td,.history th{padding:1.45mm 2mm}
+</style>
+<style>
+.field .route{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.field .route div{background:#edf5f1;border-top:2px solid #337360;padding:3mm 3.5mm;font-size:10pt;line-height:1.55}
+.field .route b{display:inline-block;margin-bottom:1.5mm}
+.field table td,.field table th{padding:2.2mm 2.8mm}
+.field table td:first-child{width:21%;color:#25473f;font-weight:600}
+.field table td:nth-child(2){width:38%}
+.field figcaption{margin-top:2mm}
+.field .note{margin-top:5mm}
+</style>
+
+<body>
+<section class="page start"><small>《智能时代的软件工程》　/　实验二</small>
+<h1>基于大语言模型的 Arduino<br>智能接线检查助手设计与实现</h1>
+<p class="meta">公开版　　单人实验　　2026 年 12 月 20 日至 25 日</p>
+<h2>实验目的与需求</h2>
+<p>在 Arduino Uno 实验中，蜂鸣器和 LED 的示例程序都可能把信号线指定为 D7。把两段程序合到一起前，学生需要找出重复分配的引脚，确认哪些接线要改。直接填写接线表即可检查。若手头只有实验说明，也可让模型先提取草稿，核对后再检查。</p>
+<h3>功能与验收条件</h3>
+<table><tr><th>编号与功能</th><th>可以复现的验收结果</th></tr>
+<tr><td>F1　查重与修改</td><td>两个模块同用 D7 时列出双方。将 LED 改为 D8 后，重复提示消失。</td></tr>
+<tr><td>F2　检查输入范围</td><td>接受 D2 至 D13。共用 GND、5V 不报冲突。缺项和 D99 需逐行提示。</td></tr>
+<tr><td>F3　提取与确认</td><td>草稿展示原文依据，无依据的引脚留空。确认前保留原表，确认后替换。</td></tr>
+<tr><td>F4　提取失败处理</td><td>缺密钥、断网、超时或格式有误时提示原因，原表可继续编辑和检查。</td></tr>
+<tr><td>F5　空闲引脚建议</td><td>建议 LED 改为 D2，已占用则跳过。点击才修改表格，改后再检查。</td></tr>
+</table>
+<h3>实验环境与边界</h3>
+<p>本机使用 Windows、Python 3.10.11、Flask 3.1.3、requests 2.34.2 和 Edge。接线表最多 64 行，提取文本最多 1,600 字符。程序只检查表内普通独立信号线的占用，不识别原理图，也不判断共享总线、实物接线、电压或电流是否符合要求。</p>
+<p class="meta"><b>版本与阅读指引</b>　公开版可直接手填、查重和修改，仅本机版支持 DeepSeek 提取。第 4–5 页给出测试与真实调用记录，第 6–9 页为三项拓展实验，第 10–11 页说明算法和审查依据，第 12–14 页记录本人实测、协作过程和个人反思。</p></section>
+<section class="page"><small>实现与操作</small><h2>从接线说明到冲突提示</h2><p>本机网页将各行的模块名和引脚传给 Flask。后端去掉首尾空格、统一引脚大小写，先判断是否缺项或超出范围，再按引脚收集模块名。一个信号引脚对应至少两个不同模块时，界面列出模块名并标亮该引脚。</p><figure><img src="../evidence/01-conflict.png"><figcaption>图 1　初版在本机载入示例并检查。蜂鸣器和 LED 同时占用 D7，两行 GND 未触发重复提示。</figcaption></figure><h3>文字提取流程</h3><p>用户点击提取后，后端通过环境变量读取密钥，向 DeepSeek 的对话接口发送自拟说明，请求返回 JSON。程序检查行数与字段类型，核对引脚和模块名是否出现在相应引文中，再将草稿交给用户确认。格式错误或请求超时时，界面提示原因并保留原表。</p><p>例如“蜂鸣器接 D7，LED 也要接”没有给出 LED 的编号。在假模型测试中，预设回复为 D8，程序发现引文缺少该编号后，将引脚置空并提示核对。第 13 页记录了另一种情况，即整条连接没有出现在草稿中。</p></section>
+<section class="page runpage"><small>对照实验</small><h2>只改一个引脚，重新检查</h2><p>仅把 LED 的 D7 改为 D8。原提示随编辑清除，点击“检查接线”后显示新结果。</p><figure><img src="../evidence/02-corrected.png"><figcaption>图 2　本机测试修改后的接线表。D7、D8 分别由一个模块使用，检查结果显示未发现重复。</figcaption></figure><h3>结果解释</h3><p>两条地线始终共用 GND。程序只检查独立信号线，所以两次均未误报。若把 LED 改为 D99，程序提示核对引脚范围。清空编号后，程序提示补全该行。</p><h3>运行与复现</h3><p>在项目根目录依次执行下面的命令。需要文字提取时，先在本机环境变量中设置 <code>DEEPSEEK_API_KEY</code>，再启动应用。手动检查无需密钥。</p>
+<pre class="cmd">python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python app.py</pre>
+<p>访问 <code>http://127.0.0.1:5062</code>，依次点击“载入示例”和“检查接线”，修改 LED 后复查。刷新会清空表格。离线试用方法见第 9 页。</p></section>
+<section class="page extra validation"><small>测试与分析　/　F1–F5</small><h2>从验收条件到实际测试结果</h2>
+<p>我在 PowerShell 中运行第 3 页的测试命令，14 项单元测试全部通过，耗时 0.125 秒。下表还包括开发阶段的浏览器测试。真实模型调用和浏览器测试均不计入这 14 项。</p>
+<table><tr><th>验收项</th><th>输入及预期</th><th>实际观察</th></tr>
+<tr><td>F1</td><td>D7 和 d7 应识别为同一引脚</td><td>检出两模块冲突，LED 改为 D8 后消失。</td></tr>
+<tr><td>F2</td><td>D2、D13 可用，GND、5V 可共用</td><td>两端编号均通过，共用地线和电源线均无误报。</td></tr>
+<tr><td>F2、F3</td><td>标记越界与缺项，拒绝超长输入</td><td>D99 或空字段显示行提示。65 行表、1,601 字符的提取请求均返回 HTTP 400。</td></tr>
+<tr><td>F3</td><td>假模型给 LED 填入原文没有的 D8</td><td>引脚留空并标记待核对。另测正常回复，确认前保留四行，确认后仅有 LED 接 D8。</td></tr>
+<tr><td>F4</td><td>缺密钥、断网、超时、截断的 JSON</td><td>均有提示，四行原值保留，可继续修改和复查。</td></tr>
+<tr><td>F5</td><td>D2 已用或全部信号引脚已用</td><td>D2 已用时推荐 D3，全占用时不显示改动按钮。</td></tr></table>
+<figure class="unit"><img src="../evidence/personal/11-powershell-results.png"><figcaption>图 3a　本人在 Windows PowerShell 中运行单元测试的截图。14 项均通过，末行显示 OK。</figcaption></figure>
+<div class="split4"><figure><img src="../evidence/03-offline.png"><figcaption>图 3b　未配置密钥时，D8 仍在表中。</figcaption></figure>
+<div><h3>旧回复能否覆盖新输入？</h3><p>让模拟的提取请求等待，先把 LED 改为 D9，再返回较早生成的 D8 草稿。页面提示“内容已修改，请重新提取”，D9 保留，旧草稿没有进入接线表。</p>
+<p class="sub">浏览器验证脚本为 <code>tests/browser.cjs</code>，模型端故障模拟见 <code>tests/replay_ui.py</code>。</p></div></div>
+</section>
+<section class="page extra replay"><small>真实 API 调用记录　/　提取与核对</small>
+<h2>同一组接线的模型提取与本地复查</h2>
+<p class="meta">2026 年 12 月 20 日 22:51:39（北京时间）　·　deepseek-flash</p>
+<h3>输入与调用结果</h3>
+<p>向模型发送“蜂鸣器接 D7，LED 接 D7，两者共用 GND。”后首次收到 HTTP 401。更换默认项目密钥后重试，返回 HTTP 200，耗时 1.75 秒。输入 164、输出 474，共 638 个 token。</p>
+<h3>对照模型原文与应用草稿</h3>
+<table><tr><th>模型提取的连接</th><th>模型引用的原文</th><th>本地校验的处理</th></tr>
+<tr><td>蜂鸣器 → D7</td><td>蜂鸣器接 D7</td><td>保留模块与引脚</td></tr>
+<tr><td>LED → D7</td><td>LED 接 D7</td><td>保留模块与引脚</td></tr>
+<tr><td>蜂鸣器 → GND</td><td>两者共用 GND</td><td>模块、引脚留空，待确认</td></tr>
+<tr><td>LED → GND</td><td>两者共用 GND</td><td>模块、引脚留空，待确认</td></tr></table>
+<p>从整句看，四条连接均符合原意。但后两条引文只写了“两者”，没有明确的模块名。程序把这两项留空。12 月 20 日将未补填的草稿送到检查接口，检出 D7 重复占用以及第 3、4 行缺项。</p>
+<h3>在界面中复现同一份回复</h3>
+<div class="split5"><figure><img src="../evidence/review/replayed-draft.png"><figcaption>图 3c　12 月 25 日离线回放真实回复。后两行虽显示 GND，应用仍将模块名和引脚编号留空。</figcaption></figure>
+<div><p><b>① 核对。</b> 草稿区只读，确认前原表中的 D8 保持不变。</p>
+<p><b>② 替换。</b> 点击“确认并替换接线表”后，两条 D7 进入表格，另外两行等待补填。</p>
+<p><b>③ 补填并复查。</b> 在表中补齐蜂鸣器和 LED 各自的 GND，再采用 D2 建议。复查时 D7 冲突消失。</p></div></div>
+<p class="note">查重只能发现已录入的冲突。如果模型漏掉一条连接，表格仍可能通过检查。因此用户还要核对原文中的模块与端子是否都已录入。第 6 页用两种共地写法检验这一风险。</p>
+</section>
+<section class="page extra"><small>拓展实验一　/　2026 年 12 月 22 日</small>
+<h2>同一组接线描述，两个模型分别提取</h2>
+<p>预先写好六条接线说明及标准答案，逐条交替调用 DeepSeek Flash 和 V4 Pro，每款模型每条各测一次。两组使用相同提示词、JSON 输出格式和 2,200 token 输出上限。逐条比对原始回复中的模块和引脚，忽略顺序，缺项、多项或编号错误均判该条不匹配。原文未给出编号时，预期保留模块并将引脚留空。</p>
+<figure><img class="plot" src="../evidence/comparison/comparison.png"><figcaption>图 4　共 12 次真实请求。左图以全部样例计分，右图仅统计可解析回复（Flash 6 次、Pro 5 次）。</figcaption></figure>
+<table><tr><th>场景</th><th>输入原文</th><th class="digits">Flash（秒）</th><th class="digits">Pro（秒）</th></tr><tr><td>普通接线</td><td>按钮接 D2，LED 接 D13。</td><td class="digits">正确　0.89</td><td class="digits">正确　19.29</td></tr><tr><td>重复占用</td><td>蜂鸣器接 D7，指示灯也接 D7。</td><td class="digits">正确　0.83</td><td class="digits">正确　5.87</td></tr><tr><td>明确共地</td><td>红灯接 D5，绿灯接 D6，红灯接 GND，绿灯接 GND。</td><td class="digits">正确　1.13</td><td class="digits">正确　10.43</td></tr><tr><td>省略共地</td><td>红灯接 D5，绿灯接 D6，两者共用 GND。</td><td class="digits">正确　3.06</td><td class="digits">漏项　16.00</td></tr><tr><td>缺失引脚</td><td>按钮接 D4，蜂鸣器的信号引脚还没确定。</td><td class="digits">正确　3.85</td><td class="digits">漏项　6.49</td></tr><tr><td>多模块混合</td><td>蜂鸣器、按键和蓝灯分别接 D8、D3 和 D8，按键接 GND。</td><td class="digits">正确　2.23</td><td class="digits">空白　21.89</td></tr></table>
+<p class="sub">模型标识为 deepseek-flash 和 deepseek-v4-pro。12 次均返回 HTTP 200。计入空白回复时，全部请求的耗时中位数分别为 1.68 秒和 13.22 秒。</p>
+<h3>为什么零行待确认仍可能漏掉接线？</h3>
+<p>把“红灯接 GND，绿灯接 GND”改成“两者共用 GND”后，Flash 仍提取两条地线，本地校验因引文省略模块名而要求复核。Pro 仅返回两条信号线，漏掉的地线无法进入校验。在缺失引脚的样例里，Pro 也漏掉了应保留的蜂鸣器行。合计来看，Flash 返回的 18 行中有 6 行待确认，Pro 返回的 11 行中有 0 行待确认。</p>
+<p class="note">本组 Flash 答对 6/6，Pro 答对 3/6。Pro 最后一条的 2,200 个输出 token 全用于推理，结束原因为 length，正文为空。此条按失败计入总数。结论仅适用于这六条样例和本次输出上限。</p></section>
+<section class="page extra"><small>拓展实验二　/　接线描述澄清助手</small>
+<h2>接线澄清 Skill 的设计与验证</h2>
+<p>网页标出待确认行后，可在 Codex 中显式指定项目的 <code>pincheck-clarify</code> 规则文件。指代唯一时展开，缺少编号时追问。Skill 不改接线表。以下两次验证采用新样例，不影响第 6 页的原始输入。</p>
+<p class="note"><b>SKILL.md 规则节选</b>　“每行都要重复具体模块名与端子，便于原网页再次提取。” “草稿多出的引脚不能充当依据，原句与草稿冲突时指出分歧。”</p>
+<h3>验证 A　指代明确，逐条展开地线</h3>
+<p class="input">黄灯接 D9，声光模块接 D12，它们的地线都接 GND。接线表的两条地线都显示待确认，请帮我澄清。</p>
+<figure><img class="case" src="../evidence/skill/case-a.png"><figcaption>图 5　会话输出原文截图。黄灯和声光模块分别得到一条共地建议，原来的 D9 和 D12 得以保留。</figcaption></figure>
+<h3>验证 B　缺少编号，保留已知连接并追问</h3>
+<p class="input">旋钮开关接 D10，白灯的信号线也要接。草稿上写白灯 D11。请核对这两项。</p>
+<figure><img class="case" src="../evidence/skill/case-b.png"><figcaption>图 6　会话输出原文截图。保留开关的 D10，指出 D11 只在草稿中出现，并询问白灯引脚。</figcaption></figure>
+<p class="sub">两次均按预期处理。学生选定自编 Skill 作为拓展方向。Codex 编写规则，两个独立会话按路径读取并处理请求。图 5、6 截取自保存的输出文本。项目内路径为 <code>.agents/skills/pincheck-clarify/SKILL.md</code>。</p></section>
+<section class="page extra trial field">
+<small>拓展实验三　/　真实用户试用　　2026 年 12 月 24 日</small>
+<h2>同学如何发现并解决 D7 冲突</h2>
+<p>我邀请一名同学在浏览器中试用手填版。邀请只说明任务，没有给出冲突引脚和替换编号。这次试用未调用 DeepSeek。</p>
+<figure><div class="route">
+<div><b>01　载入示例</b><br>打开接线表，查看四行接线。</div>
+<div><b>02　检查接线</b><br>根据标色和文字提示找到重复占用的引脚。</div>
+<div><b>03　修改并复查</b><br>自行选择空闲编号，修改表格后再次检查。</div></div>
+<figcaption>图 7　试用任务。完成后收集操作体验、疑问和改进建议。</figcaption></figure>
+<h3>只改了 LED 的信号线</h3>
+<figure><table>
+<tr><th>检查项</th><th>首次检查</th><th>手动修改后复查</th></tr>
+<tr><td>蜂鸣器信号线</td><td>D7</td><td>D7</td></tr>
+<tr><td>LED 信号线</td><td style="background:#fdf1de;color:#75460e"><b style="color:inherit">D7　与蜂鸣器重复</b></td><td style="background:#e5f3ec"><b>D2　独立占用</b></td></tr>
+<tr><td>两条地线</td><td>均接 GND</td><td>均接 GND</td></tr>
+<tr><td>页面结果</td><td>D7 重复占用</td><td>未发现重复的信号引脚</td></tr>
+</table><figcaption>图 8　依据旧版试用记录整理。同学手动改用 D2。第 3 页的 D8 属于另一组开发测试。</figcaption></figure>
+<h3>从反馈到修改</h3>
+<figure><table>
+<tr><th>观察点</th><th>同学反馈摘要</th><th>后续处理</th></tr>
+<tr><td>识别冲突</td><td>载入示例后很快看到结果，黄色标记和 D7 提示清楚。</td><td>保留表格标色，同时列出涉及的模块。</td></tr>
+<tr><td>共用地线</td><td>起初拿不准 GND 会不会算重复，后来在页面下方找到说明。</td><td>把共用规则移到接线表上方，写明查重范围。</td></tr>
+<tr><td>选择引脚</td><td>希望看到冲突原因和可用编号，减少手动修改。</td><td>显示具体建议。用户点击后才修改接线表，再由用户发起复查。</td></tr>
+</table><figcaption>图 9　一次独立反馈及对应改动。第 9 页记录新版的开发复测。</figcaption></figure>
+<p class="note">本次只有一份独立反馈，不能据此推算普遍满意度。为保护参与者隐私，公开版仅保留任务、操作结果和反馈摘要，省略现场照片及聊天原图。</p>
+</section>
+<section class="page extra trial">
+<small>拓展实验三　/　反馈后的改进与验证　　2026 年 12 月 25 日</small>
+<h2>让用户看懂冲突，再决定是否换引脚</h2>
+<p>试用者在接线表里看到两行 GND，却要在页面下方寻找共用规则。新版把规则移到表头，说明 GND、5V 可共用，查重只针对 D2 至 D13。冲突提示也增加了原因、涉及的模块和具体的替换建议。</p>
+<figure><img src="../evidence/trial/suggestion.png">
+<figcaption>图 10　改进后的公开试用页。按接线表顺序保留蜂鸣器的 D7，从表中尚未占用的信号引脚里选出编号最小的 D2。用户点击前，LED 仍为 D7。</figcaption></figure>
+<div class="reviewrow"><figure><img src="../evidence/trial/rechecked.png"><figcaption>图 11　采用建议后重新检查，D2、D7 分别显示为已使用。</figcaption></figure>
+<div><h3>改动范围与复查结果</h3>
+<p><b>保留用户选择。</b> 点击“将 LED 改为 D2”只改接线表。程序无法判断实物连线和代码中的编号是否一致，所以仍提示用户核对，再点击“检查接线”。</p>
+<p><b>检查特殊情况。</b> 浏览器实测中，预先占用 D2 后，建议变为 D3。若有缺项、引脚越界或所有信号引脚均已使用，页面不提供改动按钮。手动编辑也会清除旧建议。</p>
+<p><b>验证范围。</b> 本地版与公开版均通过示例复查。图 10、11 来自新版的浏览器测试，尚未收集同学对新版的评价。</p>
+</div></div>
+<p class="sub">学生组织试用并提供照片和聊天记录，Codex 协助实现改动、复测和整理报告。<br>离线试用　下载仓库后，用浏览器打开 <code>evidence/trial/index.html</code>。</p>
+</section>
+<section class="page extra design">
+<small>设计说明　/　系统结构与核心算法</small>
+<h2>接线检查如何在没有模型时继续工作</h2>
+<p>程序把文字提取和引脚查重分开。手填接线时，浏览器把接线表交给本机 Flask 服务。只有点击“用 DeepSeek 提取”才会发送本次文字。提取失败时，用户仍能直接操作接线表。</p>
+<h3>系统结构</h3>
+<figure>
+<div class="chain">
+<div class="stage"><b>浏览器</b>录入接线或描述<br>核对引文，决定是否替换</div><div class="arrow">↔</div>
+<div class="stage last"><b>本机 Flask 服务</b><code>app.py</code> 分派请求<br>校验参数，返回处理结果</div><div class="arrow">↔</div>
+<div class="stage"><b>可选的模型服务</b><code>extractor.py</code> 调用接口<br>DeepSeek 返回候选连接</div>
+</div>
+<figcaption>图 12　本机版。查重请求由 <code>pincheck/wiring.py</code> 直接处理。提取请求由 <code>pincheck/extractor.py</code> 核对模型回复后返回草稿。公开版仅在浏览器中执行手动查重和引脚建议。</figcaption>
+</figure>
+<h3>从一行输入到冲突列表</h3>
+<div class="chain flow">
+<div class="stage"><b>整理输入</b>去除首尾空白<br>统一引脚大小写</div><div class="arrow">→</div>
+<div class="stage"><b>逐行校验</b>标记空项和越界<br>跳过 GND、5V</div><div class="arrow">→</div>
+<div class="stage"><b>按引脚分组</b>收集不同模块名<br>同名记录去重</div><div class="arrow">→</div>
+<div class="stage last"><b>显示结果</b>列出冲突模块<br>选择建议后复查</div>
+</div>
+<figcaption>图 13　有效信号线的检查流程。有缺项或越界时仍报告已知冲突，暂停给出替换建议。</figcaption>
+<h3>核心代码与取舍</h3>
+<span class="label">以下三行节选自 <code>pincheck/wiring.py</code> 的 <code>check_rows</code>，按执行顺序排列。</span>
+<pre class="source">owners = defaultdict(set)
+owners[pin].add(module)
+conflicts = {pin: sorted(names) for pin, names in owners.items() if len(names) &gt; 1}</pre>
+<p>程序按引脚建立字典，每个引脚对应一个模块名集合。集合大小超过 1 才表示冲突。若有两只独立的灯，需要分别命名为“红灯”和“绿灯”，否则程序会把它们当成同一模块。</p>
+<h3>重复记录会误报吗？</h3><p>本机额外复查了同为 LED 接 D7 的两条记录，结果为零处冲突。再新增蜂鸣器接 D7 后，D7 的冲突列表恰好包含 LED 和蜂鸣器。用同一行重复构造 64 行与 65 行表，前者被接受，后者被拒绝。</p><p>界面按原表顺序保留先出现的模块，从 D2 开始查找未占用编号。每次点击只调整一个模块在该引脚上的记录。用户改动任何一行后，旧建议随即失效，以免使用过期的占用信息。</p>
+<p class="note"><b>为什么必须确认？</b> 引文中即使同时出现模块名和引脚，也可能缺少准确的对应关系。程序先展示原文，用户确认后才替换。实际电路和源程序中的引脚定义仍需另行核对。</p>
+</section>
+<section class="page extra audit">
+<small>质量与安全　/　审查记录</small>
+<h2>八项审查及其验证依据</h2>
+<p>我在本机检查接线表和文字提取，并亲自运行单元测试。Codex 协助检查代码和依赖，执行浏览器自动化测试与异常模拟。下表汇总两部分证据。</p>
+<table><tr><th>审查问题</th><th>检查结果及可核对的证据</th></tr>
+<tr><td>1　是否符合需求？</td><td>第 1 页列出 F1–F5，第 4 页逐项对照。文字提取仅供本机版使用。第 8 页的同学试用覆盖手动检查流程。</td></tr>
+<tr><td>2　关键代码为何这样写？</td><td>集合按模块名去重，避免同一条记录重复录入就报冲突。对“两者共用 GND”保留原文，避免把指代关系直接写入表格。第 5、10 页给出实例和局限。</td></tr>
+<tr><td>3　测试实际运行了吗？</td><td>本人复跑 14 项单元测试，全部通过（第 4 页）。第 12–13 页为本人的操作记录。另用 Edge 验证异步修改和断网等情况。</td></tr>
+<tr><td>4　边界输入怎样处理？</td><td>允许 D2、D13，缺项或 D99 需复核。65 行表和 1,601 字符输入被拒绝。所有信号引脚占用后不再提供分配按钮。</td></tr>
+<tr><td>5　怎样保护密钥和隐私？</td><td>密钥从环境变量读取。<code>.gitignore</code> 排除 <code>.env</code> 和 <code>*.db</code>。原项目抽查的 19 个版本均未发现这两类文件。公开仓库不含现场照片及聊天原图。</td></tr>
+<tr><td>6　依赖是否真实可用？</td><td>实际读取安装版本，Flask 3.1.3 与 requests 2.34.2 满足依赖范围。应用已启动并完成浏览器验证，版本和命令见第 1、3 页。</td></tr>
+<tr><td>7　如何核对外部输入？</td><td>检查行数、字段类型与长度。模型引文须来自原文，包含模块名，提取出的引脚集合须与该行唯一编号一致。页面用文本节点显示输入，经用户确认再写表。</td></tr>
+<tr><td>8　如何定位和撤回改动？</td><td>代码与试用记录分开提交。可用 <code>git show 6394419</code> 查阅建议功能的变动，如需撤回可用 <code>git revert 6394419</code> 生成反向提交。此处说明方法，未执行回退。</td></tr>
+</table>
+<h3>Git 开发记录节选</h3>
+<p class="sub">下列编号对应公开仓库。按原提交顺序保留开发改动，作者信息已匿名化，略去了含身份信息的历史报告。</p>
+<div class="commits">
+<div><code>cff5a43</code> 明确需求和验收范围</div>
+<div><code>37cf78a</code> 实现独立信号线查重</div>
+<div><code>def22c6</code> 校验引文与异常回复</div>
+<div><code>a8db29a</code> 防止旧草稿覆盖新编辑</div>
+<div><code>2083508</code> 加入假模型和故障测试</div>
+<div><code>206116b</code> 记录首次成功的模型调用</div>
+<div><code>6ef8651</code> 预先固定对比样例与答案</div>
+<div><code>cdc60ac</code> 记录模型比较与 Skill 验证</div>
+<div><code>6394419</code> 按试用反馈增加引脚建议</div>
+<div><code>e49273a</code> 补测故障恢复和界面回放</div>
+</div></section>
+<section class="page extra personal">
+<small>本人实测　/　手动接线检查　　2026 年 12 月 25 日</small>
+<h2>从空引脚到冲突消除</h2>
+<p>我在本机版先后测试了空引脚、越界编号和重复占用，再按界面建议修改接线表。以下截图来自我本人的操作，试用同学的反馈另见第 8 页。</p>
+<div class="duo grid-manual">
+<figure><div class="pane"><img src="../evidence/personal/03-missing-pin-result.png" alt="第一行蜂鸣器的引脚为空，程序提示补全"></div><figcaption><b>图 14a　引脚留空。</b> 第一行灰色的“例如 D7”是占位提示。点击检查后，程序标出空栏，要求补全模块和引脚。</figcaption></figure>
+<figure><div class="pane"><img src="../evidence/personal/04-out-of-range-d99.png" alt="输入 D99 后程序要求核对引脚范围"></div><figcaption><b>图 14b　输入 D99。</b> 我只修改第一行，提示变为“请核对引脚范围”。程序能区分没有填写和编号超出范围。</figcaption></figure>
+<figure><div class="pane"><img src="../evidence/personal/05-d7-conflict.png" alt="蜂鸣器和 LED 共用 D7，页面建议将 LED 改为 D2"></div><figcaption><b>图 14c　两个模块同用 D7。</b> 蜂鸣器和 LED 的引脚栏同时标为橙色。页面列出冲突的模块，并建议将 LED 改为 D2。</figcaption></figure>
+<figure><div class="pane"><img src="../evidence/personal/06-d2-recheck.png" alt="LED 改到 D2，蜂鸣器保留 D7，检查未发现重复"></div><figcaption><b>图 14d　修改后复查。</b> 蜂鸣器保留 D7，LED 改为 D2，两条 GND 均保留。检查结果显示“未发现重复的信号引脚”。</figcaption></figure>
+</div>
+</section>
+<section class="page extra personal">
+<small>本人实测　/　DeepSeek 草稿核对　　2026 年 12 月 25 日</small>
+<h2>草稿里有哪些连接，哪些没有出现？</h2>
+<p>我分别输入三种接线描述，把页面显示的草稿与原句逐条核对。下图为本机操作截图节选，展示应用校验后的结果。这三次个人检查单独记录，不计入第 6 页的模型对比。</p>
+<div class="duo aiprimer">
+<figure><div class="pane draft8"><img src="../evidence/personal/08-explicit-draft-before-confirm.png" alt="原文明确列出四条连接，LED 草稿为 D8，原表仍为 D2"></div>
+<figcaption><b>图 15a　确认前。</b> 逐项写清四条接线后，草稿完整列出两条信号线和两条地线。草稿中的 LED 接 D8，原表仍保留 D2。</figcaption></figure>
+<figure><div class="pane table9"><img src="../evidence/personal/09-confirmed-d8-check.png" alt="确认后信号引脚为 D7 和 D8，检查无重复"></div>
+<figcaption><b>图 15b　确认后。</b> 点击“确认并替换接线表”，LED 的引脚变为 D8。蜂鸣器接 D7，两个模块各有一条 GND 记录。复查未发现重复占用。</figcaption>
+<p class="explain">草稿按模块重新排列了四条连接。我核对的是每个模块与引脚的对应关系。</p></figure>
+</div>
+<h3>待确认的地线与漏掉的 LED</h3>
+<div class="duo">
+<figure><div class="pane draft10"><img src="../evidence/personal/10-shared-ground-review.png" alt="指代共地时保留两行待确认记录"></div>
+<figcaption><b>图 15c　有记录，待核对。</b> 输入“两者共用 GND”后，草稿显示两条 D7 连接。两条地线也有记录，均提示核对模块和引脚。</figcaption></figure>
+<figure><div class="pane draft1"><img src="../evidence/personal/01-incomplete-led-draft.png" alt="写了 LED 还没有确定接哪个引脚，草稿却只出现蜂鸣器"></div>
+<figcaption><b>图 15d　整行遗漏。</b> 原文提到 LED，但尚未确定引脚。草稿只列出蜂鸣器接 D7，LED 没有出现，也没有留下待填项。</figcaption>
+<p class="remark">第 2 页的模拟测试验证了程序能清空无依据的引脚编号。这里，草稿中缺少 LED 这一行，逐行校验也就找不到它。</p></figure>
+</div></section>
+<section class="page extra history">
+<small>过程与诚信　/　AI 协作记录与实验总结</small>
+<h2>从提出需求到验证改动</h2>
+<p>我选定项目方向和模型服务，配置密钥、邀请同学试用，并亲自核对接线草稿、复跑单元测试。Codex 协助编写代码、测试和 Skill，整理截图及我提供的反思。DeepSeek 用于提取接线信息。</p>
+<h3>协作记录节选</h3>
+<table><tr><th>学生提出的任务</th><th>工具完成的工作</th><th>验证方法与处理结果</th></tr>
+<tr><td>开发接线助手</td><td>把查重规则放在本地，文字提取单独调用。</td><td>使用无密钥模式检查 D7，再将 LED 改为 D8。提取不可用时仍能复查。</td></tr>
+<tr><td>用默认项目密钥实测</td><td>Codex 发起真实请求并保存返回状态、连接和引文。</td><td>首次为 HTTP 401。学生更换密钥后，复用相同原句得到 HTTP 200。两条地线仍需复核。</td></tr>
+<tr><td>比较两个模型</td><td>先写好六组标准答案，再分别请求 Flash 和 V4 Pro。</td><td>离线逐行比对，发现 Pro 对“省略共地”的回复漏掉两行。分析具体漏项，未把 HTTP 200 当成提取正确。</td></tr>
+<tr><td>加入项目 Skill</td><td>Codex 编写澄清规则，在两个独立会话中读取并试用。</td><td>共地指代明确时给出两条建议，缺少编号时追问，未采用草稿多出的 D11。</td></tr>
+<tr><td>让同学能打开链接</td><td>学生需要可转发的试用网址。Codex 发布不含密钥的手动试用页。</td><td>学生收集到一份反馈。按建议前移 GND 说明、增加空闲引脚按钮，开发复测见第 9 页。</td></tr>
+</table>
+<h3>为什么测试通过后还要核对原文？</h3>
+<p>单元测试能核对给定回复的处理结果，无法保证模型每次都提取完整。</p>
+<h3 id="reflection-heading">个人反思</h3>
+<p id="reflection">这次检查最让我意外的是，我明明写了 LED 也要接，只是还没确定引脚，AI 给出的草稿里却只剩下蜂鸣器。写成“两者共用 GND”时，页面还会列出两条待确认的记录，提醒我去核对。可 LED 整行漏掉后，连一处空白都看不到。只看草稿，很容易忽略少了一项。虽然我在 PowerShell 里跑的 14 项测试都通过了，我还是不能完全相信 AI 的提取结果。以后我会对照原文，逐个核对模块和引脚。我希望程序能保留引脚未定的模块，把编号留空，提示用户补充后再检查。</p>
+<h3>结论与局限</h3>
+<p>模型对比只覆盖六组输入，同学试用共收到一份反馈。保留引脚未定的模块是后续改进目标。改进后，可用图 15d 的原句复测，检查草稿能否保留 LED、将引脚留空并提示补填。</p>
+<p class="ref">技术参考　DeepSeek 官方文档　<a href="https://api-docs.deepseek.com/zh-cn/">首次调用 API</a>　·　<a href="https://api-docs.deepseek.com/zh-cn/guides/json_mode/">JSON Output</a><br>主要依据　实验项目的提交历史、<code>docs/ai-log.md</code>、<code>docs/review.md</code> 和 <code>evidence/</code> 中的实测记录。</p>
+</section>
+<script>const pages=document.querySelectorAll('.page');pages.forEach((s,i)=>{const f=document.createElement('footer'); f.className='foot'; f.innerHTML='<span>实验二　Arduino 智能接线检查助手</span><span>'+(i+1)+' / '+pages.length+'</span>';s.append(f)})</script></body></html>
