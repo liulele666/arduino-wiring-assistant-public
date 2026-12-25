@@ -1,0 +1,7 @@
+PASS F4 未配置密钥 | 提示、原表保留、编辑后检出冲突、修正后复查通过
+PASS F4 模拟断网 | 提示、原表保留、编辑后检出冲突、修正后复查通过
+PASS F4 模拟超时 | 提示、原表保留、编辑后检出冲突、修正后复查通过
+PASS F4 模拟草稿格式无效 | 提示、原表保留、编辑后检出冲突、修正后复查通过
+PASS F3 提取时修改表格，旧草稿不覆盖新值
+PASS F3 模拟草稿显示原文，确认前四行原值保留，确认后仅 LED D8
+PASS conflict, correction, missing key preservation, mock confirmation, pin suggestions, invalidation, full occupancy and responsive layout

@@ -1,6 +1,61 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
+const extractPath = '**/api/extract';
+const draftReply = {rows:[{module:'LED',pin:'D8',signal:'信号线',source:'LED 接 D8',review:false}]};
+const correctedRows = [['蜂鸣器','D7'],['LED','D8'],['蜂鸣器','GND'],['LED','GND']];
+
+function tableValues(page) {
+  return page.locator('#rows .line').evaluateAll(rows =>
+    rows.map(row => Array.from(row.querySelectorAll('input'), input => input.value)));
+}
+
+async function verifyRecovery(page, label) {
+  assert.deepEqual(await tableValues(page), correctedRows);
+  assert.equal(await page.locator('#draft').textContent(), '');
+  assert.equal(await page.locator('#extract').isEnabled(), true);
+  const led = page.getByLabel('引脚', {exact:true}).nth(1);
+  await led.fill('D7');
+  await page.locator('#check').click();
+  await page.getByText(/D7 重复占用/).waitFor();
+  await led.fill('D8');
+  await page.locator('#check').click();
+  await page.locator('#result .ok').waitFor();
+  assert.deepEqual(await tableValues(page), correctedRows);
+  console.log('PASS F4 ' + label + ' | 提示、原表保留、编辑后检出冲突、修正后复查通过');
+}
+
+async function testFailureResponses(page) {
+  // 只模拟应用返回的 503，查重仍由本机 Flask 实际处理。超时和断网共用同一条提示。
+  const connectionError = '提取超时、网络不可用或返回格式异常，可继续手填。';
+  for (const [label, error] of [
+    ['模拟断网', connectionError],
+    ['模拟超时', connectionError],
+    ['模拟草稿格式无效', '模型草稿格式无效，请手动填写或重新提取。']
+  ]) {
+    await page.locator('#source').clear();
+    await page.locator('#source').fill('LED 接 D8。');
+    await page.route(extractPath, route => route.fulfill({status:503, json:{error}}), {times:1});
+    await page.locator('#extract').click();
+    await page.getByText(error, {exact:true}).waitFor();
+    await verifyRecovery(page, label);
+  }
+}
+
+async function testPendingEdit(page) {
+  // 先等待编辑，再放行旧的提取响应，不依赖固定延时。
+  await page.route(extractPath, async route => {
+    await page.getByLabel('引脚', {exact:true}).nth(1).fill('D9');
+    await route.fulfill({json:draftReply});
+  }, {times:1});
+  await page.locator('#extract').click();
+  await page.getByText('内容已修改，请重新提取。', {exact:true}).waitFor();
+  assert.equal(await page.locator('#draft').textContent(), '');
+  assert.deepEqual(await tableValues(page), [['蜂鸣器','D7'],['LED','D9'],['蜂鸣器','GND'],['LED','GND']]);
+  await page.getByLabel('引脚', {exact:true}).nth(1).fill('D8');
+  console.log('PASS F3 提取时修改表格，旧草稿不覆盖新值');
+}
+
 async function testSuggestions(page) {
   const check = () => page.locator('#check').click();
   const add = async (name, pin) => {
@@ -97,13 +152,20 @@ async function testSuggestions(page) {
     await page.locator('#extract').click();
     await page.getByText(/尚未配置 DeepSeek 密钥/).waitFor();
     assert.equal(await page.getByLabel('引脚',{exact:true}).nth(1).inputValue(),'D8');
+    await verifyRecovery(page, '未配置密钥');
+    await testFailureResponses(page);
+    await testPendingEdit(page);
     // 模拟成功回复，验证前端确认流程。
-    await page.route('**/api/extract',route=>route.fulfill({json:{rows:[{module:'LED',pin:'D8',signal:'信号线',source:'LED 接 D8',review:false}]}}));
+    await page.route(extractPath, route => route.fulfill({json:draftReply}), {times:1});
     await page.locator('#extract').click();
     await page.getByText('确认并替换接线表').waitFor();
+    assert.equal(await page.locator('#draft p').innerText(), 'LED · 信号线 · D8 · LED 接 D8');
     assert.equal(await page.locator('.line').count(),4);
+    assert.deepEqual(await tableValues(page), correctedRows);
     await page.getByText('确认并替换接线表').click();
     assert.equal(await page.locator('.line').count(),1);
+    assert.deepEqual(await tableValues(page), [['LED','D8']]);
+    console.log('PASS F3 模拟草稿显示原文，确认前四行原值保留，确认后仅 LED D8');
     await page.setViewportSize({width:390,height:844});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await testSuggestions(page);
